@@ -34,19 +34,21 @@ onMounted(() => {
     .then((AMap) => {
       map.value = new AMap.Map("container", {
         viewMode: "3D",
-        zoom: 16,
+        zoom: 16,// 地图缩放级别
         center: [113.794015,34.7829],
       });
-      initPositionMarker(map);
-      getCurrentPosition()
-      initCampusBoundary(map);
-      fetchParkingSpots(map, AMap);
+      initPositionMarker(map);// 初始化位置标记
+      getCurrentPosition();// 获取当前位置
+      initCampusBoundary(map);// 初始化校园边界
+      fetchParkingSpots(map, AMap);// 获取停车位置
+
+        watchPosition(handlePositionUpdate);// 监听位置更新
     })
     .catch((e) => {
       console.log(e);
     });
 
-  watchPosition(handlePositionUpdate);
+
 });
 
 onUnmounted(() => {
