@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.car_park.repository.parking_spotsRepository">
+    <!-- 目的是从parking_spots表中获取所有的status不等于2的lng、lat和status -->
+    <select id="getAllParkingSpots" resultType="com.example.car_park.entity.parking_spots">
+        select * from parking_spots ;
+    </select>
+
+    <select id="findById" resultType="com.example.car_park.entity.parking_spots">
+        select * from parking_spots
+        where id = #{id}
+        limit 1
+    </select>
+
+    <select id="getParkingStats" resultType="java.util.HashMap">
+        select
+            count(*) as totalSpaces,
+            sum(case when status = 0 then 1 else 0 end) as freeSpaces,
+            sum(case when status = 1 then 1 else 0 end) as occupiedSpaces,
+            sum(case when status = 2 then 1 else 0 end) as disabledSpaces
+        from parking_spots
+    </select>
+
+    <insert id="insertSpots">
+        insert into parking_spots(lng,lat, status, number) values(#{lng},#{lat},#{status},#{number})
+    </insert>
+
+    <update id="updateSpot">
+        update parking_spots
+        set lng = #{lng},
+            lat = #{lat},
+            status = #{status},
+            number = #{number},
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update parking_spots
+        set status = #{status},
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <select id="findByLngAndLat" resultType="com.example.car_park.entity.parking_spots">
+        select * from parking_spots
+        where lng = #{lng} and lat = #{lat}
+        limit 1
+    </select>
+
+    <select id="findNearbySpots" resultType="com.example.car_park.entity.parking_spots">
+        select * from parking_spots
+        where lng between #{lngMin} and #{lngMax}
+          and lat between #{latMin} and #{latMax}
+          and status != 2
+    </select>
+
+</mapper>

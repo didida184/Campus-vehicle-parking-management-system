@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.car_park.repository.UserVehicleRepository">
+    <insert id="insertUserVehicle">
+        insert into user_vehicle(user_id, license_plate, is_primary, status)
+        values (#{userId}, #{licensePlate}, #{isPrimary}, #{status})
+    </insert>
+
+    <!--通过用户id查询用户车辆-->
+    <select id="findUserVehicleByUserId" resultType="com.example.car_park.entity.UserVehicle">
+        select * from user_vehicle
+        where user_id = #{userId}
+    </select>
+
+    <!--设置主车：清除指定用户的所有主车标记-->
+    <update id="clearPrimaryVehicle">
+        update user_vehicle set is_primary = 0 where user_id = #{userId}
+    </update>
+
+    <!--设置主车：将指定车辆设为主车-->
+    <update id="setPrimaryVehicle">
+        update user_vehicle set is_primary = 1 where id = #{vehicleId} and user_id = #{userId}
+    </update>
+
+    <!--解绑车辆：将unbind_at设置为当前时间，status设为3-->
+    <update id="updateUnbindStatus">
+        update user_vehicle set unbind_at = NOW(), status = 3 where id = #{vehicleId}
+    </update>
+
+    <!--根据ID查询车辆信息-->
+    <select id="findById" resultType="com.example.car_park.entity.UserVehicle">
+        select * from user_vehicle where id = #{vehicleId}
+    </select>
+
+    <!--统计指定用户的车辆数量（排除已解绑的）-->
+    <select id="countByUserId" resultType="long">
+        select count(*) from user_vehicle
+        where user_id = #{userId} and status = 1
+    </select>
+
+    <!--通过车牌号查找车辆-->
+    <select id="findByLicensePlate" resultType="com.example.car_park.entity.UserVehicle">
+        select * from user_vehicle
+        where license_plate = #{licensePlate} and status in (1)
+        order by is_primary desc, bind_at desc
+        limit 1
+    </select>
+</mapper>

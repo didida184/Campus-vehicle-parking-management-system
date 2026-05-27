@@ -1,0 +1,12 @@
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 证书文件（可选，根据安全需求）
+*.pem
+*.key
+
+# 依赖
+node_modules
+dist

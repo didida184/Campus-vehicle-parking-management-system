@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.car_park.repository.ParkingOrderRepository">
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into parking_order(user_id, vehicle_id, space_id, license_plate, start_time, status)
+        values(#{userId}, #{vehicleId}, #{spaceId}, #{licensePlate}, #{startTime}, #{status})
+    </insert>
+
+    <select id="findById" resultType="com.example.car_park.entity.ParkingOrder">
+        select * from parking_order where id = #{id}
+    </select>
+
+    <select id="findActiveByVehicleId" resultType="com.example.car_park.entity.ParkingOrder">
+        select *
+        from parking_order
+        where vehicle_id = #{vehicleId} and status in ('PARKING', 'UNPAID')
+        order by start_time desc
+        limit 1
+    </select>
+
+    <select id="findByUserId" resultType="com.example.car_park.entity.ParkingOrder">
+        select *
+        from parking_order
+        where user_id = #{userId}
+        order by start_time desc, id desc
+    </select>
+
+    <select id="findAll" resultType="com.example.car_park.entity.ParkingOrder">
+        select * from parking_order order by start_time desc, id desc
+    </select>
+
+    <update id="finishOrder">
+        update parking_order
+        set end_time = #{endTime},
+            duration_minutes = #{durationMinutes},
+            amount = #{amount},
+            status = #{status},
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <update id="payOrder">
+        update parking_order
+        set status = 'PAID',
+            paid_at = now(),
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <select id="findUnpaidByUserId" resultType="com.example.car_park.entity.ParkingOrder">
+        select *
+        from parking_order
+        where user_id = #{userId} and status = 'UNPAID'
+        order by start_time desc
+    </select>
+
+    <select id="findInProgressByVehicleId" resultType="com.example.car_park.entity.ParkingOrder">
+        select *
+        from parking_order
+        where vehicle_id = #{vehicleId} and status = 'PARKING'
+        order by start_time desc
+        limit 1
+    </select>
+
+    <select id="findUnpaidByLicensePlate" resultType="com.example.car_park.entity.ParkingOrder">
+        select *
+        from parking_order
+        where license_plate = #{licensePlate} and status = 'UNPAID'
+        order by start_time desc
+    </select>
+</mapper>

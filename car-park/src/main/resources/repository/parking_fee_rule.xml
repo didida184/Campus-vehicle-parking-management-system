@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.car_park.repository.ParkingFeeRuleRepository">
+    <select id="getActiveRule" resultType="com.example.car_park.entity.ParkingFeeRule">
+        select *
+        from parking_fee_rule
+        where enabled = 1
+        order by updated_at desc, id desc
+        limit 1
+    </select>
+
+    <select id="findById" resultType="com.example.car_park.entity.ParkingFeeRule">
+        select * from parking_fee_rule where id = #{id}
+    </select>
+
+    <update id="disableAll">
+        update parking_fee_rule set enabled = 0, updated_at = now() where enabled = 1
+    </update>
+
+    <insert id="insertRule" useGeneratedKeys="true" keyProperty="id">
+        insert into parking_fee_rule(rule_name, free_minutes, billing_unit_minutes, hourly_rate, daily_cap, enabled)
+        values(#{ruleName}, #{freeMinutes}, #{billingUnitMinutes}, #{hourlyRate}, #{dailyCap}, #{enabled})
+    </insert>
+
+    <update id="updateRule">
+        update parking_fee_rule
+        set rule_name = #{ruleName},
+            free_minutes = #{freeMinutes},
+            billing_unit_minutes = #{billingUnitMinutes},
+            hourly_rate = #{hourlyRate},
+            daily_cap = #{dailyCap},
+            enabled = #{enabled},
+            updated_at = now()
+        where id = #{id}
+    </update>
+</mapper>

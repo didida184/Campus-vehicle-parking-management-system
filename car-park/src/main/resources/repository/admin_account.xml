@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.car_park.repository.AdminAccountRepository">
+    <select id="LoginInformation" resultType="java.lang.String">
+        select password_hash from admin_account where employee_no = #{employeeNo}
+    </select>
+
+    <select id="ExistsAdminByEmployeeNo" resultType="java.lang.Long">
+        select id from admin_account where employee_no = #{employeeNo}
+    </select>
+
+    <select id="ExistsAdminByEmployeeNoExceptId" resultType="java.lang.Long">
+        select id from admin_account
+        where employee_no = #{employeeNo}
+          and id != #{id}
+        limit 1
+    </select>
+
+    <insert id="insertAdmin" useGeneratedKeys="true" keyProperty="id">
+        insert into admin_account(employee_no, id_card, phone_number, name, password_hash, created_at)
+        values(#{employeeNo}, #{idCard}, #{phoneNumber}, #{name}, #{passwordHash}, #{createdAt})
+    </insert>
+
+    <select id="GetAllAdmins" resultType="com.example.car_park.entity.AdminAccount">
+        select * from admin_account order by created_at desc, id desc
+    </select>
+
+    <select id="GetAdminByEmployeeNo" resultType="com.example.car_park.entity.AdminAccount">
+        select * from admin_account where employee_no = #{employeeNo}
+    </select>
+
+    <select id="GetAdminById" resultType="com.example.car_park.entity.AdminAccount">
+        select * from admin_account where id = #{id}
+    </select>
+
+    <update id="UpdateAdmin">
+        update admin_account
+        set employee_no = #{employeeNo},
+            id_card = #{idCard},
+            phone_number = #{phoneNumber},
+            name = #{name},
+            password_hash = #{passwordHash}
+        where id = #{id}
+    </update>
+
+    <delete id="DeleteAdmin">
+        delete from admin_account where id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.car_park.repository.UserAccountRepository">
+    <!--
+     通过身份证号检查用户是否存在
+     @param idCard 身份证号码
+     @return 如果用户存在返回用户ID，不存在返回null
+ -->
+    <select id="ExistsUserByIdCard" resultType="java.lang.Long">
+        select id from user_account where id_card = #{idCard}
+    </select>
+
+    <select id="ExistsUserByIdCardExceptId" resultType="java.lang.Long">
+        select id from user_account
+        where id_card = #{idCard}
+          and id != #{id}
+        limit 1
+    </select>
+    <!--
+        通过手机号检查用户是否存在
+        @param phone 手机号码
+        @return 如果用户存在返回用户ID，不存在返回null
+    -->
+    <select id="ExistsUserByPhone" resultType="java.lang.Long">
+        select id from user_account where phone = #{phone}
+    </select>
+
+    <select id="ExistsUserByPhoneExceptId" resultType="java.lang.Long">
+        select id from user_account
+        where phone = #{phone}
+          and id != #{id}
+        limit 1
+    </select>
+    <!--
+        通过用户ID检查用户是否存在
+        @param id 用户ID
+        @return 如果用户存在返回用户信息，不存在返回null
+    -->
+    <select id="ExistsUserById" resultType="com.example.car_park.entity.UserAccount">
+        select * from user_account where id = #{id}
+    </select>
+
+    <select id="GetAdminUserList" resultType="java.util.HashMap">
+        select
+            u.id,
+            u.id_card as idCard,
+            u.phone,
+            u.name,
+            u.created_at as createdAt,
+            u.canceled_at as expiryDate,
+            count(case when v.status != 3 or v.status is null then v.id end) as plateCount
+        from user_account u
+        left join user_vehicle v on v.user_id = u.id
+        group by u.id, u.id_card, u.phone, u.name, u.created_at, u.canceled_at
+        order by u.created_at desc, u.id desc
+    </select>
+    <!--
+        插入新用户记录
+        @param idCard 身份证号码
+        @param phone 手机号码
+        @param name 用户姓名
+        @param passwordHash 密码哈希值
+        @param canceledAt 账户注销时间
+        @return 返回新插入用户的自增ID
+    -->
+    <insert id="InsertUser" useGeneratedKeys="true" keyProperty="id">
+        insert into user_account(id_card, phone, name, password_hash, canceled_at)
+        values(#{idCard}, #{phone}, #{name}, #{passwordHash}, #{canceledAt})
+    </insert>
+
+    <update id="UpdateUser">
+        update user_account
+        set id_card = #{idCard},
+            phone = #{phone},
+            name = #{name},
+            password_hash = #{passwordHash},
+            canceled_at = #{canceledAt}
+        where id = #{id}
+    </update>
+
+    <update id="UpdateUserExpiry">
+        update user_account
+        set canceled_at = #{canceledAt}
+        where id = #{id}
+    </update>
+
+    <!--
+        通过用户idCard查询用户信息
+        @param idCard 用户身份证号
+        @return 返回用户信息
+    -->
+    <select id="GetUserByIdCard" resultType="com.example.car_park.entity.UserAccount">
+        select * from user_account where id_card = #{idCard}
+    </select>
+
+</mapper>
