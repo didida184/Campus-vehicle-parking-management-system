@@ -149,8 +149,8 @@ public class ParkingSpotService {
         double latDouble = candidate.getLat().doubleValue();
         
         double metersPerDegreeLat = 111194.9;
-        double avgLat = Math.toRadians(latDouble);
-        double metersPerDegreeLng = metersPerDegreeLat * Math.cos(avgLat);
+        double avgLat = Math.toRadians(latDouble);//纬度转弧度
+        double metersPerDegreeLng = metersPerDegreeLat * Math.cos(avgLat);//此纬度的纬线周长
         
         double lngDelta = GEO_DUPLICATE_DISTANCE_METERS / metersPerDegreeLng;
         double latDelta = GEO_DUPLICATE_DISTANCE_METERS / metersPerDegreeLat;
@@ -168,7 +168,7 @@ public class ParkingSpotService {
         if (nearbySpots == null || nearbySpots.isEmpty()) {
             return null;
         }
-
+        //遍历
         for (parking_spots existing : nearbySpots) {
             if (existing == null || existing.getLng() == null || existing.getLat() == null) {
                 continue;
@@ -190,7 +190,7 @@ public class ParkingSpotService {
         double lat2 = second.getLat().doubleValue();
         double lng2 = second.getLng().doubleValue();
 
-        double metersPerDegreeLat = 111194.9;
+        double metersPerDegreeLat = 111194.9;//纬度转米，1纬度对应的实际距离
         double avgLat = Math.toRadians((lat1 + lat2) / 2.0);
         double metersPerDegreeLng = metersPerDegreeLat * Math.cos(avgLat);
 

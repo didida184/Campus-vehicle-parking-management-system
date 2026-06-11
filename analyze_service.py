@@ -2,8 +2,8 @@ from flask import Flask, request, jsonify
 import numpy as np
 import cv2
 import hyperlpr3 as lpr3
-
-# 修复：Flask 初始化必须使用 __name__
+#启动前先使用控制台指令下载hyperlpr3：python -m pip install hyperlpr3
+# Flask 初始化必须使用 __name__
 app = Flask(__name__)
 
 # 参考官方示例：实例化识别器

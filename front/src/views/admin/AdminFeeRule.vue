@@ -151,7 +151,7 @@
           <el-input-number
             v-model="calcForm.durationMinutes"
             :min="1"
-            :max="1440"
+            :max="14400"
             :step="15"
             @change="calculateFee"
           />
@@ -178,7 +178,7 @@
         <el-divider />
 
         <el-form-item label="预估费用">
-          <span class="calc-amount">¥{{ calcResult.amount }}</span>
+          <span class="calc-amount">¥{{ calcResult.amount ||'0.00'}}</span>
         </el-form-item>
       </el-form>
     </el-card>
@@ -189,7 +189,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Setting, Wallet } from '@element-plus/icons-vue'
-import { feeRuleAPI } from '@/api'
+import { feeRuleAPI, orderAPI } from '@/api'
 
 // 加载状态
 const loading = ref(true)
@@ -267,30 +267,17 @@ const loadCurrentRule = async () => {
 }
 
 // 计算费用
-const calculateFee = () => {
-  const minutes = calcForm.durationMinutes
-  const freeMinutes = form.freeMinutes || 0
-  const billingUnitMinutes = form.billingUnitMinutes || 30
-  const hourlyRate = form.hourlyRate || 4
-  const dailyCap = form.dailyCap || 40
-
-  const billableMinutes = Math.max(0, minutes - freeMinutes)
-  const units = Math.ceil(billableMinutes / billingUnitMinutes)
-  const unitPrice = (hourlyRate * billingUnitMinutes / 60).toFixed(2)
-  let amount = (units * parseFloat(unitPrice)).toFixed(2)
-
-  // 每日封顶
-  const capDays = Math.max(1, Math.ceil(minutes / 1440))
-  const cap = dailyCap * capDays
-  if (parseFloat(amount) > cap) {
-    amount = cap.toFixed(2)
+const calculateFee = async () => {
+  try {
+    const res = await orderAPI.calculate({ durationMinutes: calcForm.durationMinutes })
+    if (res.data) {
+      calcResult.freeMinutes = res.data.freeMinutes
+      calcResult.billableMinutes = res.data.billableMinutes
+      calcResult.amount = res.data.amount
+    }
+  } catch (error) {
+    console.error('费用计算失败:', error)
   }
-
-  calcResult.freeMinutes = freeMinutes
-  calcResult.billableMinutes = billableMinutes
-  calcResult.units = units
-  calcResult.unitPrice = unitPrice
-  calcResult.amount = amount
 }
 
 // 提交表单

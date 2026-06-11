@@ -40,9 +40,10 @@ public class ParkingFeeService {
      * 保存收费规则（先禁用所有旧规则，再启用新规则）
      */
     public ParkingFeeRule SaveFeeRule(ParkingFeeRule rule) {
-        validateFeeRule(rule);
-        parkingFeeRuleRepository.disableAll();
+        validateFeeRule(rule);//
+        parkingFeeRuleRepository.disableAll();//禁用所有规则
         rule.setEnabled(1);
+        //新增或更新规则
         if (rule.getId() == null) {
             parkingFeeRuleRepository.insertRule(rule);
             return rule;
@@ -64,7 +65,7 @@ public class ParkingFeeService {
         if (durationMinutes == null || durationMinutes < 0) {
             throw new IllegalArgumentException("停车时长必须大于 0");
         }
-        ParkingFeeRule rule = GetActiveFeeRule();
+        ParkingFeeRule rule = GetActiveFeeRule();//获取当前启用的规则
         BigDecimal amount = calculateParkingAmount(durationMinutes, rule);
 
         java.util.Map<String, Object> result = new java.util.HashMap<>();
@@ -107,26 +108,54 @@ public class ParkingFeeService {
 
     /**
      * 计算停车费用金额
+     * 根据需求文档实现分段计费逻辑：
+     * - 超过1天：完整天数按日封顶 + 剩余时间按计费单位计费（使用billingUnitMinutes）
+     * - 未超1天：扣除免费时长后按计费单位计费
+     * 最终费用与最高封顶比较取最小值
      */
     private BigDecimal calculateParkingAmount(long durationMinutes, ParkingFeeRule rule) {
-        long billableMinutes = Math.max(0, durationMinutes - rule.getFreeMinutes());
-        if (billableMinutes == 0) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-        }
-
-        long units = (long) Math.ceil(billableMinutes / (double) rule.getBillingUnitMinutes());
-        BigDecimal unitPrice = rule.getHourlyRate()
-                .multiply(BigDecimal.valueOf(rule.getBillingUnitMinutes()))
-                .divide(BigDecimal.valueOf(60), 4, RoundingMode.HALF_UP);
-        BigDecimal amount = unitPrice.multiply(BigDecimal.valueOf(units));
-
-        if (rule.getDailyCap().compareTo(BigDecimal.ZERO) > 0) {
-            long capDays = Math.max(1, (long) Math.ceil(durationMinutes / 1440.0));
-            BigDecimal cap = rule.getDailyCap().multiply(BigDecimal.valueOf(capDays));
-            if (amount.compareTo(cap) > 0) {
-                amount = cap;
+        long totalHours = (long) Math.ceil(durationMinutes / 60.0);//总小时数
+        
+        if (rule.getDailyCap().compareTo(BigDecimal.ZERO) > 0 && totalHours >= 24) {//超过1天
+            long fullDays = durationMinutes / 1440;//完整天数
+            long remainingMinutes = durationMinutes % 1440;//剩余时间
+            
+            BigDecimal fullDaysFee = rule.getDailyCap().multiply(BigDecimal.valueOf(fullDays));//完整天数费用
+            
+            BigDecimal remainingFee = BigDecimal.ZERO;
+            if (remainingMinutes > 0) {
+                long remainingBillable = Math.max(0, remainingMinutes);
+                if (remainingBillable > 0) {
+                    long remainingUnits = (long) Math.ceil(remainingBillable / (double) rule.getBillingUnitMinutes());//计费单位数
+                    BigDecimal unitPrice = rule.getHourlyRate()//计费小时单价*计费单位时间/60=单位时间金额
+                            .multiply(BigDecimal.valueOf(rule.getBillingUnitMinutes()))
+                            .divide(BigDecimal.valueOf(60), 4, RoundingMode.HALF_UP);
+                    remainingFee = unitPrice.multiply(BigDecimal.valueOf(remainingUnits));//单位时间金额*计费单位数
+                }
             }
+            
+            BigDecimal totalFee = fullDaysFee.add(remainingFee);
+            
+            long capDays = Math.max(1, (long) Math.ceil(durationMinutes / 1440.0));//最大封顶天数
+            BigDecimal maxCap = rule.getDailyCap().multiply(BigDecimal.valueOf(capDays));//最大封顶金额
+            
+            return totalFee.min(maxCap).setScale(2, RoundingMode.HALF_UP);
+        } else {
+            long billableMinutes = Math.max(0, durationMinutes - rule.getFreeMinutes());//扣除免费时长后的停车时长
+            if (billableMinutes == 0) {
+                return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            }
+
+            long units = (long) Math.ceil(billableMinutes / (double) rule.getBillingUnitMinutes());//计费单位数
+            BigDecimal unitPrice = rule.getHourlyRate()//计费小时单价*计费单位时间/60=单位时间金额
+                    .multiply(BigDecimal.valueOf(rule.getBillingUnitMinutes()))
+                    .divide(BigDecimal.valueOf(60), 4, RoundingMode.HALF_UP);
+            BigDecimal amount = unitPrice.multiply(BigDecimal.valueOf(units));//单位时间金额*计费单位数
+
+            if (rule.getDailyCap().compareTo(BigDecimal.ZERO) > 0) {
+                amount = amount.min(rule.getDailyCap());
+            }
+            return amount.setScale(2, RoundingMode.HALF_UP);
         }
-        return amount.setScale(2, RoundingMode.HALF_UP);
     }
 }

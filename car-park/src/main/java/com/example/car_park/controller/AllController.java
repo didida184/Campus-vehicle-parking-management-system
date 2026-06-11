@@ -96,61 +96,62 @@ public class AllController {
      * 将停车位实体数据转换为前端所需的DTO格式，包含位置坐标、状态和编号等信息
      * @return 停车位列表，每个元素包含编号、位置坐标、状态和更新时间
      */
-@GetMapping("/getAllParkingSpots")
-public ResponseEntity<Map<String, Object>> getAllParkingSpots() {
-try {
-// 将停车位实体列表转换为DTO列表，适配前端数据结构
-List<LngLatStatusDto> data = parkingSpotService.GetAllParkingSpots().stream()
-.map(this::toParkingSpotDto)
-.toList();
-System.out.println(data);
-return ok(data);
-} catch (Exception e) {
-return fail(HttpStatus.INTERNAL_SERVER_ERROR, "操作失败" + e.getMessage());
-}
-}
+    @GetMapping("/getAllParkingSpots")
+    public ResponseEntity<Map<String, Object>> getAllParkingSpots() {
+        try {
+            // 将停车位实体列表转换为DTO列表，适配前端数据结构
+            List<LngLatStatusDto> data = parkingSpotService.GetAllParkingSpots().stream()
+                                                        .map(this::toParkingSpotDto)
+                                                        .toList();
+            System.out.println(data);
+            return ok(data);
+        } catch (Exception e) {
+        return fail(HttpStatus.INTERNAL_SERVER_ERROR, "操作失败" + e.getMessage());
+        }
+    }
 
-@GetMapping("/parking-spots/{id}")
-public ResponseEntity<Map<String, Object>> getParkingSpotById(@PathVariable long id) {
-try {
-return ok(toParkingSpotDto(parkingSpotService.GetParkingSpotById(id)));
-} catch (IllegalArgumentException e) {
-return fail(HttpStatus.BAD_REQUEST, e.getMessage());
-} catch (Exception e) {
-return fail(HttpStatus.INTERNAL_SERVER_ERROR, "获取停车位详情失败" + e.getMessage());
-}
-}
+    @GetMapping("/parking-spots/{id}")
+    public ResponseEntity<Map<String, Object>> getParkingSpotById(@PathVariable long id) {
+    try {
+    return ok(toParkingSpotDto(parkingSpotService.GetParkingSpotById(id)));
+    } catch (IllegalArgumentException e) {
+    return fail(HttpStatus.BAD_REQUEST, e.getMessage());
+    } catch (Exception e) {
+    return fail(HttpStatus.INTERNAL_SERVER_ERROR, "获取停车位详情失败" + e.getMessage());
+    }
+    }
 
-@PutMapping("/parking-spots/{id}")
-public ResponseEntity<Map<String, Object>> updateParkingSpot(@PathVariable long id,
-                                                             @RequestBody Map<String, Object> request) {
-try {
-parking_spots spot = buildParkingSpotFromRequest(id, request);
-parking_spots updated = parkingSpotService.UpdateParkingSpot(spot);
-return ok(toParkingSpotDto(updated));
-} catch (IllegalArgumentException e) {
-return fail(HttpStatus.BAD_REQUEST, e.getMessage());
-} catch (Exception e) {
-return fail(HttpStatus.INTERNAL_SERVER_ERROR, "更新停车位失败" + e.getMessage());
-}
-}
+    //更新车位
+    @PutMapping("/parking-spots/{id}")
+    public ResponseEntity<Map<String, Object>> updateParkingSpot(@PathVariable long id,
+                                                                 @RequestBody Map<String, Object> request) {
+        try {
+            parking_spots spot = buildParkingSpotFromRequest(id, request);
+            parking_spots updated = parkingSpotService.UpdateParkingSpot(spot);
+            return ok(toParkingSpotDto(updated));
+        } catch (IllegalArgumentException e) {
+        return fail(HttpStatus.BAD_REQUEST, e.getMessage());
+        } catch (Exception e) {
+            return fail(HttpStatus.INTERNAL_SERVER_ERROR, "更新停车位失败" + e.getMessage());
+        }
+    }
 
-@PutMapping("/parking-spots/{id}/status")
-public ResponseEntity<Map<String, Object>> updateParkingSpotStatus(@PathVariable long id,
-                                                                   @RequestBody Map<String, Object> request) {
-try {
-Short status = parseSpotStatus(request.get("status"));
-if (status == null) {
-return fail(HttpStatus.BAD_REQUEST, "状态不能为空");
-}
-parkingSpotService.UpdateParkingSpotStatus(id, status);
-return ok(toParkingSpotDto(parkingSpotService.GetParkingSpotById(id)));
-} catch (IllegalArgumentException e) {
-return fail(HttpStatus.BAD_REQUEST, e.getMessage());
-} catch (Exception e) {
-return fail(HttpStatus.INTERNAL_SERVER_ERROR, "纠正状态失败" + e.getMessage());
-}
-}
+    @PutMapping("/parking-spots/{id}/status")
+    public ResponseEntity<Map<String, Object>> updateParkingSpotStatus(@PathVariable long id,
+                                                                       @RequestBody Map<String, Object> request) {
+        try {
+            Short status = parseSpotStatus(request.get("status"));
+             if (status == null) {
+            return fail(HttpStatus.BAD_REQUEST, "状态不能为空");
+            }
+       parkingSpotService.UpdateParkingSpotStatus(id, status);
+        return ok(toParkingSpotDto(parkingSpotService.GetParkingSpotById(id)));
+        } catch (IllegalArgumentException e) {
+            return fail(HttpStatus.BAD_REQUEST, e.getMessage());
+            } catch (Exception e) {
+                return fail(HttpStatus.INTERNAL_SERVER_ERROR, "纠正状态失败" + e.getMessage());
+                }
+    }
 
     @GetMapping("/admin/dashboard/parking-stats")
     public ResponseEntity<Map<String, Object>> getParkingStats() {
@@ -176,21 +177,21 @@ return fail(HttpStatus.INTERNAL_SERVER_ERROR, "纠正状态失败" + e.getMessag
                 return fail(HttpStatus.BAD_REQUEST, "进出状态不能为空");
             }
             dailyUploadCount.incrementAndGet();
-            Path tempFile = Files.createTempFile("parkimg-", ".jpg");
-            file.transferTo(tempFile);
+            Path tempFile = Files.createTempFile("parkimg-", ".jpg");//在系统临时目录生成唯一文件名的临时文件
+            file.transferTo(tempFile);//文件数据写入临时路径
             String pythonServiceUrl = "http://localhost:5000/analyze";
-            RestTemplate rt = new RestTemplate();
-            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-            body.add("file", new FileSystemResource(tempFile.toFile()));
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+            RestTemplate rt = new RestTemplate();//用于向其他服务发起HTTP请求
+            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();//请求体容器
+            body.add("file", new FileSystemResource(tempFile.toFile()));//转换、封装和添加文件数据
+            HttpHeaders headers = new HttpHeaders();//
+            headers.setContentType(MediaType.MULTIPART_FORM_DATA);//设置请求头的内容类型为multipart/form-data
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
             ResponseEntity<Map> result;
             try {
-                result = rt.postForEntity(pythonServiceUrl, requestEntity, Map.class);
+                result = rt.postForEntity(pythonServiceUrl, requestEntity, Map.class);//Map.class用于指定期望的返回数据类型为 Map
             } catch (Exception e) {
-                Files.deleteIfExists(tempFile);
-                dailyFailureCount.incrementAndGet();
+                Files.deleteIfExists(tempFile);//删除临时文件
+                dailyFailureCount.incrementAndGet();//失败次数加1
                 return fail(HttpStatus.SERVICE_UNAVAILABLE, "AI 识别服务不可用，请稍后重试：" + e.getMessage());
             }
             if (result.getBody() == null) {
@@ -207,7 +208,7 @@ return fail(HttpStatus.INTERNAL_SERVER_ERROR, "纠正状态失败" + e.getMessag
             }
             boolean occupied = occupiedObj;
             
-            String validationCode = vehicleValidationService.validateVehicleAction(plate, action);
+            String validationCode = vehicleValidationService.validateVehicleAction(plate, action);//验证车辆行为
            
             Files.deleteIfExists(tempFile);
             Map<String, Object> response = baseOk();

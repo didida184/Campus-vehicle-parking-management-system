@@ -9,7 +9,7 @@
               <el-icon><Back /></el-icon>
               返回地图
             </el-button>
-            <el-button type="primary" size="small" @click="handleEdit">
+            <el-button type="primary" size="small"  @click="handleEdit">
               <el-icon><Edit /></el-icon>
               编辑
             </el-button>

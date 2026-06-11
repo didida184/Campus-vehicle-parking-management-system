@@ -40,7 +40,7 @@ onMounted(() => {
       initPositionMarker(map);// 初始化位置标记
       getCurrentPosition();// 获取当前位置
       initCampusBoundary(map);// 初始化校园边界
-      fetchParkingSpots(map, AMap);// 获取停车位置
+      fetchParkingSpots(map, AMap);// 获取停车位置,还有路径规划
 
         watchPosition(handlePositionUpdate);// 监听位置更新
     })

@@ -74,17 +74,17 @@ var massMarks = new AMap.MassMarks(processedParkingSpots,{
 //   });
 //   marker.setMap(map);
 // });
-    var marker = new AMap.Marker({content: ' ', map: map.value});
+    var marker = new AMap.Marker({content: ' ', map: map.value});//创建一个隐形标记
 
-    massMarks.on('mouseover', function (e) {
+    massMarks.on('mouseover', function (e) {//移入
 
-        marker.setPosition(e.data.lnglat);
-        marker.setLabel({content: e.data.name})
+        marker.setPosition(e.data.lnglat);//设置标记位置
+        marker.setLabel({content: e.data.name});//设置标记标签(内容)
     });
 console.log('MassMarks created with', processedParkingSpots.length, 'points');
 
-  massMarks.on('mouseout', function () {
-    marker.setLabel({content: ''});
+  massMarks.on('mouseout', function () {//移出
+    marker.setLabel({content: ''});//清空标记标签（内容）
   });
 
     // 点击事件开启驾车路径规划
@@ -136,6 +136,6 @@ massMarks.on('mouseout', function () {
 
 export function LoadPointMark() {
   return {
-    fetchParkingSpots
+    fetchParkingSpots//获取并展示停车位，还有路径规划
   }
 }

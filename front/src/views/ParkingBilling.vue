@@ -112,7 +112,7 @@
               <el-input-number
                 v-model="calcForm.durationMinutes"
                 :min="1"
-                :max="1440"
+                :max="14400"
                 :step="15"
                 @change="calculateFee"
               />
